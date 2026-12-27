@@ -1,23 +1,28 @@
 from pyspark.sql import SparkSession
 spark = SparkSession.builder.appName("Day2").getOrCreate()
 
-# it is customer data
+##------- it is customer data
+
 customer_data = [(1,"Amit","Delhi"), (2,"Neha","Mumbai"), (3,"Ravi","Pune"), (4,"Sara","Delhi")]
 cus_column = ["customer_id","name","city"]
 
-# it is bill data
+##------ it is bill data
+
 bills_data =[(101,1,500), (102,1,700), (103,2,300), (104,3,900), (105,5,400)]
 bill_column = ["bill_id","customer_id","amount"]
 
-# create a data frame like a table but not table
+##------- create a data frame like a table but not table
+
 customers = spark.createDataFrame(data=customer_data, schema=cus_column)
 bills = spark.createDataFrame(data=bills_data, schema=bill_column)
 
-# convert kind of DataFrame to table/view
+##------- convert kind of DataFrame to table/view
+
 customers.createOrReplaceTempView("customers")
 bills.createOrReplaceTempView("bills")
 
-# run sql queries on table/view
+##-------- run sql queries on table/view
+
 spark.sql("select * from customers").show()
 spark.sql("select * from bills").show()
 
@@ -30,9 +35,39 @@ INNER JOIN bills b
   WHERE b.amount > 500
 """).show()
 
-# Another way of doing it (means running sql queries)
+
+##------- Another way of doing it (means running sql queries)
+
 customers.join(bills, on="customer_id", how="inner").select("name","amount").where("amount > 500").show()
 customers.join(bills, on="customer_id", how="left").select("name","amount").show()
 customers.join(bills, on="customer_id", how="right").select("name","amount").show()
 customers.join(bills, on="customer_id", how="full").select("name","amount").show()
+
+
+##------ NOW USE OF GROUP BY AND HAVING CLAUSE
+##-------har ek customer ka total bill
+
+from pyspark.sql import functions as F
+
+spark.sql("""
+SELECT c.customer_id,c.name,count(bill_Id), sum(b.amount)
+FROM customers c
+INNER JOIN bills b
+  ON c.customer_id = b.customer_id
+  group by c.customer_id,c.name
+  having count(*)>1
+""").show()
+
+##------- NOW WITH PYSPARK APPROACH
+
+(customers.join(bills, on="customer_id", how="inner")
+.groupBy("customer_id","name")
+.agg(F.count("bill_id").alias("total_bill"),
+     F.sum("amount").alias("total_amount"))
+.filter("total_bill > 1")
+.show())
+
+
+ 
+
 
