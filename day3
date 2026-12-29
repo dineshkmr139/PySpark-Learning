@@ -1,0 +1,42 @@
+## learning of CTE and CASE WHEN THEN END .
+-------------------------------------------
+from pyspark.sql import SparkSession
+spark = SparkSession.builder.appName("day3").getOrCreate()
+
+data = [
+    (1, "Amit", 500),
+    (2, "Priya", 1500),
+    (3, "Amit", 700),
+    (4, "Rahul", 2000),
+    (5, "Priya", 300),
+]
+
+data_data = spark.createDataFrame(data,["order_id","name","amount"])
+data_data.createOrReplaceTempView("orders")
+
+spark.sql("""
+select * from orders
+where amount > (select avg(amount) from orders )
+""").show()
+
+spark.sql("""
+select name, amount,
+  CASE 
+      WHEN amount > 1500 then 'HIGH'
+      WHEN amount > 700 then 'Medium'
+      else 'low'
+      END as category
+      from orders
+""").show()
+
+spark.sql("""
+with customer_with_total as (
+select name, sum(amount) sum_amount from orders group by name
+)
+select name,
+CASE 
+    WHEN sum_amount>1500 then 'Premium'
+    else 'Regular'
+    END as category
+    from customer_with_total
+""").show()
