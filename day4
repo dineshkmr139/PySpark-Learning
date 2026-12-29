@@ -20,7 +20,10 @@ df = spark.createDataFrame(data, ["name", "dept", "salary"])
 df.createOrReplaceTempView("employees")
 #---- run the queries to learn 
 spark.sql("select * from employees").show()
-#--- ROW_NUMBER() OVER ()
+
+
+print(" #--- ROW_NUMBER() OVER ()")
+
 spark.sql("""
 SELECT 
 ROW_NUMBER() OVER (PARTITION BY DEPT ORDER BY SALARY DESC) AS ROW_NUMBER,
@@ -29,6 +32,19 @@ DEPT,
 SALARY
 FROM EMPLOYEES
 """).show()
+
+print(" #----  har department ka sabse kam salary wala employee ki details")
+
+spark.sql("""
+with emp_detail as (
+select
+row_number() over (partition by dept order by salary) as rn,
+name, dept,salary from employees)
+select * from emp_detail where rn=1
+""").show()
+
+
+
 
 
 
