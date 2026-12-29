@@ -1,9 +1,9 @@
 # THIS IS FOR PYSPARK LEARNING
 # WEEK-1 ( SQL + DATA CONCEPT )
-Day 1	SQL Revision: SELECT, WHERE, ORDER BY, DISTINCT, LIMIT	☐
-Day 2	Joins + Aggregation: INNER, LEFT, FULL Join + GROUP BY, HAVING, COUNT, SUM, AVG	☐
-Day 3	Advanced SQL: CTE (WITH), Subquery, CASE WHEN	☐
-Day 4	Window Functions: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, PARTITION BY	☐
+Day 1	SQL Revision: SELECT, WHERE, ORDER BY, DISTINCT, LIMIT
+Day 2	Joins + Aggregation: INNER, LEFT, FULL Join + GROUP BY, HAVING, COUNT, SUM, AVG
+Day 3	Advanced SQL: CTE (WITH), Subquery, CASE WHEN
+Day 4	Window Functions: ROW_NUMBER, RANK, DENSE_RANK, LAG, LEAD, PARTITION BY
 Day 5	Data Concepts: Source > Ingestion > Transformation > Storage > Consumption	☐
 Day 6	Data Quality + Storage: Null, Duplicate, Missing + CSV vs Parquet vs Delta	☐
 Day 7	Revision + Test	☐
