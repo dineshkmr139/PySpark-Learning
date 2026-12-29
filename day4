@@ -69,8 +69,42 @@ spark.sql("""
     select * from emp_det where dense_rnk=2
 """).show()
 
+##-------------------
+# LAG(salary): pichhli row ki salary
+# LEAD(salary): agli row ki salary
+##-------------------
+spark.sql("""
+    SELECT name, dept, salary,
+           LAG(salary)  OVER (PARTITION BY dept ORDER BY salary, name) AS prev_salary,
+           LEAD(salary) OVER (PARTITION BY dept ORDER BY salary, name) AS next_salary,
+           salary - LAG(salary) OVER (PARTITION BY dept ORDER BY salary, name) AS diff
+    FROM employees
+    ORDER BY dept, salary, name
+""").show()
 
 
+     
+print(" #----  find bill diffrence monthwise with below data  ")
 
+#######################  sample data ######################
+# bills = [
+#     ("C1", "2026-01", 500), ("C1", "2026-02", 700), ("C1", "2026-03", 650),
+#     ("C2", "2026-01", 300), ("C2", "2026-02", 300), ("C2", "2026-03", 450),
+# ]
+# spark.createDataFrame(bills, ["customer_id", "month", "amount"]) \
+#      .createOrReplaceTempView("bills")
+#######################  sample data ######################
+
+spark.sql("""
+    WITH bill_history AS (
+        SELECT customer_id, month, amount,
+               LAG(amount) OVER (PARTITION BY customer_id ORDER BY month) AS prev_amount
+        FROM bills
+    )
+    SELECT customer_id, month, amount, prev_amount,
+           amount - prev_amount AS bill_diff
+    FROM bill_history
+    ORDER BY customer_id, month
+""").show()
 
 
