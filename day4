@@ -1,0 +1,34 @@
+# here will learn wingow functions 
+# Window Function = group by me kaafi rows milkar ek rows bnate the, isme har ek rows ke sath hi function value aati hai.
+# unline group by window functions har ek row ke sath calculated value laata hai
+#---------------------------------
+
+from pyspark.sql import SparkSession
+spark = SparkSession.builder.appName("Day4").getOrCreate()
+#---- here is the data
+data = [
+    ("Amit", "IT", 60000),
+    ("Neha", "IT", 75000),
+    ("Ravi", "IT", 75000),
+    ("Sara", "HR", 50000),
+    ("John", "HR", 55000),
+    ("Priya", "HR", 45000),
+]
+#---- convert it to dataFrama
+df = spark.createDataFrame(data, ["name", "dept", "salary"])
+#---- convert it to table tempview
+df.createOrReplaceTempView("employees")
+#---- run the queries to learn 
+spark.sql("select * from employees").show()
+#--- ROW_NUMBER() OVER ()
+spark.sql("""
+SELECT 
+ROW_NUMBER() OVER (PARTITION BY DEPT ORDER BY SALARY DESC) AS ROW_NUMBER,
+NAME,
+DEPT,
+SALARY
+FROM EMPLOYEES
+""").show()
+
+
+
